@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAZKON LITE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b12;color:#edf2ff;font-family:Arial,sans-serif;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222b3b;padding-bottom:18px}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px;color:#62e6bd}
+.tag{font-size:10px;color:#8995a8;letter-spacing:2px;margin-top:5px}
+.demo{font-size:11px;color:#f5c66b;border:1px solid #80632c;padding:7px 10px;border-radius:20px}
+h1{font-size:23px;margin:27px 0 6px}
+.sub{color:#8793a7;font-size:13px}
+.card{background:#111824;border:1px solid #273244;border-radius:15px;padding:17px;margin-top:16px}
+.label{font-size:11px;color:#8e9aaf;text-transform:uppercase;letter-spacing:1px}
+.price{font-size:31px;font-weight:800;margin:12px 0 5px}
+.green{color:#62e6bd}
+.muted{color:#8995a8;font-size:12px}
+select{background:#1b2635;color:white;border:1px solid #344258;border-radius:8px;padding:10px;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.metric{background:#192332;border-radius:10px;padding:12px 8px;text-align:center}
+.metric b{display:block;font-size:17px;margin-top:8px}
+.signal{font-size:27px;font-weight:900;text-align:center;margin:15px 0}
+button{width:100%;padding:14px;background:#62e6bd;color:#07130f;border:0;border-radius:10px;font-weight:900;font-size:15px;margin-top:15px}
+footer{text-align:center;color:#718096;font-size:11px;margin:25px 0}
+</style>
+</head>
+<body>
+<header>
+<div><div class="logo">RAZKON</div><div class="tag">INTELLIGENCE SYSTEM</div></div>
+<div class="demo">● DEMO MODE</div>
+</header>
+
+<h1>Панель аналитики</h1>
+<div class="sub">Твой персональный центр технического анализа</div>
+
+<div class="card">
+<div class="row">
+<div class="label">Рыночный инструмент</div>
+<select id="asset">
+<option>BTC / USDT</option>
+<option>ETH / USDT</option>
+<option>SOL / USDT</option>
+</select>
+</div>
+<div class="price">DEMO DATA</div>
+<div class="muted">Учебный режим · Котировки не реальные</div>
+</div>
+
+<div class="card">
+<div class="label">Технические индикаторы</div>
+<div class="grid">
+<div class="metric"><span class="muted">RSI</span><b>52.4</b></div>
+<div class="metric"><span class="muted">MACD</span><b class="green">+0.12</b></div>
+<div class="metric"><span class="muted">EMA 20</span><b>Выше</b></div>
+</div>
+</div>
+
+<div class="card">
+<div class="label">Аналитический статус</div>
+<div class="signal" id="signal">WAIT</div>
+<div class="muted" style="text-align:center">Ожидание подтверждения направления</div>
+<button onclick="analyze()">Провести DEMO-анализ</button>
+<p id="explain" class="muted" style="line-height:1.6;text-align:center">Нажми кнопку, чтобы увидеть учебный пример анализа.</p>
+</div>
+
+<footer>RAZKON LITE · DEMO VERSION · NOT FINANCIAL ADVICE</footer>
+
+<script>
+function analyze(){
+const examples=[
+["WAIT","Недостаточно подтверждений для направления. Ожидаем более ясную картину."],
+["CALL","Учебный сценарий: условное бычье движение. Это не реальный сигнал."],
+["PUT","Учебный сценарий: условное медвежье движение. Это не реальный сигнал."]
+];
+const item=examples[Math.floor(Math.random()*examples.length)];
+document.getElementById("signal").textContent=item[0];
+document.getElementById("explain").textContent=item[1]+" Данные демонстрационные.";
+}
+</script>
+</body>
+</html>
