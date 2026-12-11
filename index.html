@@ -1,1 +1,102 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>RAZKON LITE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif;padding:20px}
+header{padding:18px 0 24px;border-bottom:1px solid #263247}
+.logo{font-size:30px;font-weight:900;letter-spacing:3px;color:#42e8bd}
+.sub{color:#8190a8;font-size:12px;letter-spacing:2px;margin-top:5px}
+.demo{display:inline-block;background:#163b35;color:#54f0c4;padding:8px 12px;border-radius:20px;font-size:11px;margin-top:18px}
+h2{font-size:17px;margin:26px 0 14px}
+.card{background:#111c2d;border:1px solid #24334b;border-radius:16px;padding:17px;margin-bottom:13px}
+.label{color:#91a1b9;font-size:12px}
+.value{font-size:25px;font-weight:bold;margin-top:9px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+select,button{width:100%;padding:15px;border-radius:11px;border:1px solid #34445e;background:#17243a;color:white;font-size:15px}
+button{background:#35d6ad;color:#061711;font-weight:bold;border:0;margin-top:14px}
+.signal{text-align:center;padding:25px}
+.signal strong{display:block;font-size:32px;margin:12px}
+.green{color:#46e7b5}
+.yellow{color:#ffd36b}
+.note{font-size:12px;color:#91a1b9;line-height:1.6}
+footer{padding:25px 0;color:#61718a;text-align:center;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">RAZKON</div>
+ <div class="sub">AI TRADING ANALYTICS</div>
+ <div class="demo">● DEMO MODE — УЧЕБНЫЙ РЕЖИМ</div>
+</header>
+
+<h2>Рыночный инструмент</h2>
+<div class="card">
+ <div class="label">Выбери актив</div>
+ <select id="asset">
+  <option>BTC / USDT</option>
+  <option>ETH / USDT</option>
+  <option>SOL / USDT</option>
+ </select>
+</div>
+
+<h2>Технические индикаторы</h2>
+<div class="grid">
+ <div class="card">
+  <div class="label">RSI (14)</div>
+  <div class="value">52.4</div>
+  <div class="note">Нейтральная зона</div>
+ </div>
+ <div class="card">
+  <div class="label">MACD</div>
+  <div class="value green">+0.18</div>
+  <div class="note">Учебное значение</div>
+ </div>
+ <div class="card">
+  <div class="label">EMA 20</div>
+  <div class="value">$67,420</div>
+  <div class="note">Учебное значение</div>
+ </div>
+ <div class="card">
+  <div class="label">EMA 50</div>
+  <div class="value">$67,100</div>
+  <div class="note">Учебное значение</div>
+ </div>
+</div>
+
+<h2>Аналитический центр</h2>
+<div class="card signal">
+ <div class="label">Результат DEMO-анализа</div>
+ <strong class="yellow" id="signal">WAIT</strong>
+ <div class="note" id="explanation">Ожидание подтверждения условий. Данные демонстрационные.</div>
+</div>
+
+<button onclick="analyze()">ПРОВЕСТИ DEMO-АНАЛИЗ</button>
+
+<h2>О проекте</h2>
+<div class="card">
+ <div class="note">
+  RAZKON LITE — демонстрационный прототип аналитической платформы.
+  Индикаторы и значения сейчас искусственные и не отражают реальные котировки.
+  Сигналы не являются рекомендацией к покупке или продаже.
+ </div>
+</div>
+
+<footer>RAZKON LITE © 2026<br>BUILT FOR ANALYSIS</footer>
+
+<script>
+function analyze(){
+ const asset=document.getElementById('asset').value;
+ document.getElementById('signal').textContent='WAIT';
+ document.getElementById('signal').className='yellow';
+ document.getElementById('explanation').textContent=
+ 'Для '+asset+': демонстрационные данные не позволяют подтвердить торговый сигнал. Ожидаем реальные рыночные данные.';
+}
+</script>
+</body>
+</html>
