@@ -1,102 +1,210 @@
 
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d18">
 <title>RAZKON LITE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif;padding:20px}
-header{padding:18px 0 24px;border-bottom:1px solid #263247}
-.logo{font-size:30px;font-weight:900;letter-spacing:3px;color:#42e8bd}
-.sub{color:#8190a8;font-size:12px;letter-spacing:2px;margin-top:5px}
-.demo{display:inline-block;background:#163b35;color:#54f0c4;padding:8px 12px;border-radius:20px;font-size:11px;margin-top:18px}
-h2{font-size:17px;margin:26px 0 14px}
-.card{background:#111c2d;border:1px solid #24334b;border-radius:16px;padding:17px;margin-bottom:13px}
-.label{color:#91a1b9;font-size:12px}
-.value{font-size:25px;font-weight:bold;margin-top:9px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-select,button{width:100%;padding:15px;border-radius:11px;border:1px solid #34445e;background:#17243a;color:white;font-size:15px}
+body{margin:0;padding:20px;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif}
+header{padding:15px 0 22px;border-bottom:1px solid #263247}
+.logo{font-size:32px;font-weight:900;letter-spacing:3px;color:#42e8bd}
+.sub{font-size:11px;color:#8190a8;letter-spacing:2px;margin-top:5px}
+.demo{display:inline-block;margin-top:15px;padding:8px 12px;border-radius:20px;background:#163b35;color:#54f0c4;font-size:11px}
+h2{font-size:17px;margin:25px 0 13px}
+.card{background:#111c2d;border:1px solid #24334b;border-radius:15px;padding:16px;margin-bottom:12px}
+.label{font-size:12px;color:#91a1b9}
+.value{font-size:25px;font-weight:bold;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select,button{width:100%;padding:15px;border-radius:11px;background:#17243a;border:1px solid #34445e;color:white;font-size:15px}
 button{background:#35d6ad;color:#061711;font-weight:bold;border:0;margin-top:14px}
-.signal{text-align:center;padding:25px}
-.signal strong{display:block;font-size:32px;margin:12px}
+.signal{text-align:center;padding:24px}
+.signal strong{display:block;font-size:34px;margin:12px}
 .green{color:#46e7b5}
+.red{color:#ff687d}
 .yellow{color:#ffd36b}
 .note{font-size:12px;color:#91a1b9;line-height:1.6}
-footer{padding:25px 0;color:#61718a;text-align:center;font-size:11px}
+footer{text-align:center;color:#61718a;font-size:11px;padding:25px 0}
 </style>
 </head>
 <body>
 <header>
  <div class="logo">RAZKON</div>
  <div class="sub">AI TRADING ANALYTICS</div>
- <div class="demo">● DEMO MODE — УЧЕБНЫЙ РЕЖИМ</div>
+ <div class="demo">● LIVE MARKET DATA</div>
 </header>
 
 <h2>Рыночный инструмент</h2>
 <div class="card">
  <div class="label">Выбери актив</div>
  <select id="asset">
-  <option>BTC / USDT</option>
-  <option>ETH / USDT</option>
-  <option>SOL / USDT</option>
+  <option value="BTCUSDT">BTC / USDT</option>
+  <option value="ETHUSDT">ETH / USDT</option>
+  <option value="SOLUSDT">SOL / USDT</option>
  </select>
+ <div class="label" style="margin-top:15px">Текущая цена</div>
+ <div class="value" id="price">Загрузка...</div>
+ <div class="note" id="updated">Ожидание данных рынка</div>
 </div>
 
 <h2>Технические индикаторы</h2>
 <div class="grid">
  <div class="card">
   <div class="label">RSI (14)</div>
-  <div class="value">52.4</div>
-  <div class="note">Нейтральная зона</div>
+  <div class="value" id="rsi">—</div>
+  <div class="note" id="rsiText">Ожидание</div>
  </div>
  <div class="card">
   <div class="label">MACD</div>
-  <div class="value green">+0.18</div>
-  <div class="note">Учебное значение</div>
+  <div class="value" id="macd">—</div>
+  <div class="note" id="macdText">Ожидание</div>
  </div>
  <div class="card">
   <div class="label">EMA 20</div>
-  <div class="value">$67,420</div>
-  <div class="note">Учебное значение</div>
+  <div class="value" id="ema20">—</div>
+  <div class="note">Экспоненциальная средняя</div>
  </div>
  <div class="card">
   <div class="label">EMA 50</div>
-  <div class="value">$67,100</div>
-  <div class="note">Учебное значение</div>
+  <div class="value" id="ema50">—</div>
+  <div class="note">Экспоненциальная средняя</div>
  </div>
 </div>
 
 <h2>Аналитический центр</h2>
 <div class="card signal">
- <div class="label">Результат DEMO-анализа</div>
+ <div class="label">Результат технического анализа</div>
  <strong class="yellow" id="signal">WAIT</strong>
- <div class="note" id="explanation">Ожидание подтверждения условий. Данные демонстрационные.</div>
+ <div class="note" id="explanation">Загружаем рыночные данные...</div>
 </div>
 
-<button onclick="analyze()">ПРОВЕСТИ DEMO-АНАЛИЗ</button>
+<button id="refresh">ОБНОВИТЬ АНАЛИЗ</button>
 
-<h2>О проекте</h2>
-<div class="card">
- <div class="note">
-  RAZKON LITE — демонстрационный прототип аналитической платформы.
-  Индикаторы и значения сейчас искусственные и не отражают реальные котировки.
-  Сигналы не являются рекомендацией к покупке или продаже.
- </div>
+<div class="card" style="margin-top:20px">
+ <div class="label">Статус системы</div>
+ <div class="value" style="font-size:16px" id="status">Подключение...</div>
+ <div class="note">Источник: Binance Public Market Data. Таймфрейм: 1 минута. Индикаторы рассчитываются по закрытым свечам.</div>
 </div>
 
-<footer>RAZKON LITE © 2026<br>BUILT FOR ANALYSIS</footer>
+<footer>RAZKON LITE © 2026<br>ANALYTICS PROTOTYPE</footer>
 
 <script>
-function analyze(){
- const asset=document.getElementById('asset').value;
- document.getElementById('signal').textContent='WAIT';
- document.getElementById('signal').className='yellow';
- document.getElementById('explanation').textContent=
- 'Для '+asset+': демонстрационные данные не позволяют подтвердить торговый сигнал. Ожидаем реальные рыночные данные.';
+const $ = id => document.getElementById(id);
+let busy = false;
+
+function ema(values, period) {
+ const k = 2 / (period + 1);
+ let result = values[0];
+ for (let i = 1; i < values.length; i++) {
+  result = values[i] * k + result * (1-k);
+ }
+ return result;
 }
+
+function rsi(values, period=14) {
+ let gains=0, losses=0;
+ for(let i=1;i<=period;i++){
+  const change=values[i]-values[i-1];
+  if(change>0) gains+=change;
+  else losses-=change;
+ }
+ let avgGain=gains/period;
+ let avgLoss=losses/period;
+ for(let i=period+1;i<values.length;i++){
+  const change=values[i]-values[i-1];
+  avgGain=(avgGain*(period-1)+Math.max(change,0))/period;
+  avgLoss=(avgLoss*(period-1)+Math.max(-change,0))/period;
+ }
+ if(avgLoss===0) return 100;
+ return 100-(100/(1+avgGain/avgLoss));
+}
+
+function macd(values) {
+ const fast=[], slow=[];
+ for(let i=0;i<values.length;i++){
+  fast.push(ema(values.slice(0,i+1),12));
+  slow.push(ema(values.slice(0,i+1),26));
+ }
+ const line=fast.map((v,i)=>v-slow[i]);
+ const signal=ema(line.slice(25),9);
+ return {line:line[line.length-1],signal};
+}
+
+function money(n) {
+ return n.toLocaleString('en-US',{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ })+' USDT';
+}
+
+async function analyze(){
+ if(busy)return;
+ busy=true;
+ $('status').textContent='Получаем котировки...';
+ $('refresh').disabled=true;
+ try{
+  const symbol=$('asset').value;
+  const url='https://api.binance.com/api/v3/klines?symbol='+symbol+'&interval=1m&limit=100';
+  const response=await fetch(url);
+  if(!response.ok) throw new Error('Биржа вернула ошибку '+response.status);
+  const candles=await response.json();
+  if(!Array.isArray(candles)||candles.length<60) throw new Error('Недостаточно данных');
+  const closed=candles.slice(0,-1);
+  const closes=closed.map(c=>Number(c[4]));
+  const price=Number(candles[candles.length-1][4]);
+  const currentRsi=rsi(closes);
+  const currentEma20=ema(closes,20);
+  const currentEma50=ema(closes,50);
+  const currentMacd=macd(closes);
+  const diff=currentMacd.line-currentMacd.signal;
+
+  $('price').textContent=money(price);
+  $('rsi').textContent=currentRsi.toFixed(2);
+  $('ema20').textContent=money(currentEma20);
+  $('ema50').textContent=money(currentEma50);
+  $('macd').textContent=currentMacd.line.toFixed(4);
+  $('rsiText').textContent=currentRsi>70?'Перекупленность':currentRsi<30?'Перепроданность':'Нейтральная зона';
+  $('macdText').textContent=diff>0?'MACD выше сигнальной линии':'MACD ниже сигнальной линии';
+
+  const bullish=currentEma20>currentEma50 && diff>0 && currentRsi>=50 && currentRsi<70;
+  const bearish=currentEma20<currentEma50 && diff<0 && currentRsi<=50 && currentRsi>30;
+  let signal='WAIT';
+  let explanation='Условия не совпадают. Ожидаем подтверждения направления.';
+  let color='yellow';
+
+  if(bullish){
+   signal='CALL';
+   explanation='EMA 20 выше EMA 50, MACD выше сигнальной линии, RSI подтверждает умеренный восходящий импульс.';
+   color='green';
+  } else if(bearish){
+   signal='PUT';
+   explanation='EMA 20 ниже EMA 50, MACD ниже сигнальной линии, RSI подтверждает умеренный нисходящий импульс.';
+   color='red';
+  }
+
+  $('signal').textContent=signal;
+  $('signal').className=color;
+  $('explanation').textContent=explanation;
+  $('updated').textContent='Обновлено: '+new Date().toLocaleTimeString();
+  $('status').textContent='Подключено • данные получены';
+ }catch(error){
+  $('status').textContent='Ошибка подключения';
+  $('signal').textContent='WAIT';
+  $('signal').className='yellow';
+  $('explanation').textContent='Не удалось получить данные: '+error.message+'. Проверь соединение и попробуй снова.';
+  $('updated').textContent='Последнее обновление не удалось';
+ }
+ busy=false;
+ $('refresh').disabled=false;
+}
+
+$('refresh').addEventListener('click',analyze);
+$('asset').addEventListener('change',analyze);
+analyze();
+setInterval(analyze,30000);
 </script>
 </body>
 </html>
