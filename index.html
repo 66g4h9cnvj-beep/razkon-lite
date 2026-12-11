@@ -203,6 +203,7 @@ function drawChart(data){
   ctx.fillRect(x-step*.28,top,Math.max(2,step*.56),Math.max(1,bottom-top));
  });
 }
+ 
 function updateOutcomes(data){
  const history=loadHistory();
  const map=new Map(data.map((c,i)=>[c.time,i]));
