@@ -1,40 +1,54 @@
 
 
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d18">
-<title>RAZKON LITE</title>
+<title>RAZKON 3.0</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif}
-header{padding:15px 0 22px;border-bottom:1px solid #263247}
+body{margin:0;padding:17px;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif}
+header{padding:15px 0 20px;border-bottom:1px solid #263247}
 .logo{font-size:32px;font-weight:900;letter-spacing:3px;color:#42e8bd}
 .sub{font-size:11px;color:#8190a8;letter-spacing:2px;margin-top:5px}
-.demo{display:inline-block;margin-top:15px;padding:8px 12px;border-radius:20px;background:#163b35;color:#54f0c4;font-size:11px}
-h2{font-size:17px;margin:25px 0 13px}
-.card{background:#111c2d;border:1px solid #24334b;border-radius:15px;padding:16px;margin-bottom:12px}
+.demo{display:inline-block;margin-top:13px;padding:8px 12px;border-radius:20px;background:#163b35;color:#54f0c4;font-size:11px}
+h2{font-size:17px;margin:24px 0 12px}
+.card{background:#111c2d;border:1px solid #24334b;border-radius:15px;padding:15px;margin-bottom:12px}
 .label{font-size:12px;color:#91a1b9}
-.value{font-size:25px;font-weight:bold;margin-top:8px}
+.value{font-size:24px;font-weight:bold;margin-top:8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-select,button{width:100%;padding:15px;border-radius:11px;background:#17243a;border:1px solid #34445e;color:white;font-size:15px}
-button{background:#35d6ad;color:#061711;font-weight:bold;border:0;margin-top:14px}
-.signal{text-align:center;padding:24px}
-.signal strong{display:block;font-size:34px;margin:12px}
+select,button{padding:13px;border-radius:10px;background:#17243a;border:1px solid #34445e;color:white;font-size:14px}
+select{width:100%;margin-top:8px}
+button{cursor:pointer}
+.primary{width:100%;background:#35d6ad;color:#061711;font-weight:bold;border:0;margin-top:12px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.tabs button{padding:10px 4px;font-size:12px}
+.tabs button.active{background:#35d6ad;color:#061711;border-color:#35d6ad;font-weight:bold}
+.chart-wrap{width:100%;height:280px;position:relative}
+canvas{width:100%;height:100%;display:block}
+.signal{text-align:center;padding:22px}
+.signal strong{display:block;font-size:32px;margin:12px}
 .green{color:#46e7b5}
 .red{color:#ff687d}
 .yellow{color:#ffd36b}
 .note{font-size:12px;color:#91a1b9;line-height:1.6}
+.history-item{padding:12px 0;border-bottom:1px solid #263247;font-size:13px}
+.history-item:last-child{border:0}
+.history-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px}
+.small{font-size:11px;color:#8190a8}
+.status{font-size:13px;color:#46e7b5;margin-top:8px}
 footer{text-align:center;color:#61718a;font-size:11px;padding:25px 0}
 </style>
 </head>
 <body>
+
 <header>
  <div class="logo">RAZKON</div>
  <div class="sub">AI TRADING ANALYTICS</div>
- <div class="demo">● LIVE MARKET DATA</div>
+ <div class="demo">● VERSION 3.0 — LIVE DATA</div>
 </header>
 
 <h2>Рыночный инструмент</h2>
@@ -47,7 +61,21 @@ footer{text-align:center;color:#61718a;font-size:11px;padding:25px 0}
  </select>
  <div class="label" style="margin-top:15px">Текущая цена</div>
  <div class="value" id="price">Загрузка...</div>
- <div class="note" id="updated">Ожидание данных рынка</div>
+ <div class="note" id="updated">Ожидание данных</div>
+</div>
+
+<h2>График рынка</h2>
+<div class="card">
+ <div class="label">Таймфрейм свечей</div>
+ <div class="tabs">
+  <button class="active" data-tf="1m">1 мин</button>
+  <button data-tf="5m">5 мин</button>
+  <button data-tf="15m">15 мин</button>
+ </div>
+ <div class="chart-wrap">
+  <canvas id="chart"></canvas>
+ </div>
+ <div class="note">Свечи: зелёные — рост, красные — снижение. Последняя незакрытая свеча не используется в расчёте индикаторов.</div>
 </div>
 
 <h2>Технические индикаторы</h2>
@@ -76,135 +104,281 @@ footer{text-align:center;color:#61718a;font-size:11px;padding:25px 0}
 
 <h2>Аналитический центр</h2>
 <div class="card signal">
- <div class="label">Результат технического анализа</div>
+ <div class="label">Технический сигнал</div>
  <strong class="yellow" id="signal">WAIT</strong>
- <div class="note" id="explanation">Загружаем рыночные данные...</div>
+ <div class="value" style="font-size:19px" id="strength">Совпадение: —</div>
+ <div class="note" id="explanation">Ожидание анализа</div>
 </div>
 
-<button id="refresh">ОБНОВИТЬ АНАЛИЗ</button>
+<button class="primary" id="refresh">ОБНОВИТЬ АНАЛИЗ</button>
 
-<div class="card" style="margin-top:20px">
+<h2>История сигналов</h2>
+<div class="card">
+ <div class="label">Последние результаты анализа</div>
+ <div id="history" style="margin-top:12px">
+  <div class="note">История пока пуста.</div>
+ </div>
+ <button id="clearHistory" style="width:100%;margin-top:12px">Очистить историю</button>
+ <div class="note" style="margin-top:10px">История хранится локально в браузере этого устройства.</div>
+</div>
+
+<div class="card">
  <div class="label">Статус системы</div>
- <div class="value" style="font-size:16px" id="status">Подключение...</div>
- <div class="note">Источник: Binance Public Market Data. Таймфрейм: 1 минута. Индикаторы рассчитываются по закрытым свечам.</div>
+ <div class="status" id="status">Подключение...</div>
+ <div class="note">Источник: Binance Public Market Data. Это аналитический прототип, не торговый совет.</div>
 </div>
 
-<footer>RAZKON LITE © 2026<br>ANALYTICS PROTOTYPE</footer>
+<footer>RAZKON 3.0 © 2026<br>BUILT FOR ANALYSIS</footer>
 
 <script>
-const $ = id => document.getElementById(id);
-let busy = false;
+const $=id=>document.getElementById(id);
+let timeframe='1m';
+let busy=false;
+let lastData=null;
+const historyKey='razkon_v3_history';
 
-function ema(values, period) {
- const k = 2 / (period + 1);
- let result = values[0];
- for (let i = 1; i < values.length; i++) {
-  result = values[i] * k + result * (1-k);
- }
- return result;
-}
-
-function rsi(values, period=14) {
- let gains=0, losses=0;
- for(let i=1;i<=period;i++){
-  const change=values[i]-values[i-1];
-  if(change>0) gains+=change;
-  else losses-=change;
- }
- let avgGain=gains/period;
- let avgLoss=losses/period;
- for(let i=period+1;i<values.length;i++){
-  const change=values[i]-values[i-1];
-  avgGain=(avgGain*(period-1)+Math.max(change,0))/period;
-  avgLoss=(avgLoss*(period-1)+Math.max(-change,0))/period;
- }
- if(avgLoss===0) return 100;
- return 100-(100/(1+avgGain/avgLoss));
-}
-
-function macd(values) {
- const fast=[], slow=[];
- for(let i=0;i<values.length;i++){
-  fast.push(ema(values.slice(0,i+1),12));
-  slow.push(ema(values.slice(0,i+1),26));
- }
- const line=fast.map((v,i)=>v-slow[i]);
- const signal=ema(line.slice(25),9);
- return {line:line[line.length-1],signal};
-}
-
-function money(n) {
+function money(n){
  return n.toLocaleString('en-US',{
   minimumFractionDigits:2,
   maximumFractionDigits:2
  })+' USDT';
 }
 
+function ema(values,period){
+ const k=2/(period+1);
+ let result=values[0];
+ for(let i=1;i<values.length;i++){
+  result=values[i]*k+result*(1-k);
+ }
+ return result;
+}
+
+function rsi(values,period=14){
+ let gain=0,loss=0;
+ for(let i=1;i<=period;i++){
+  const d=values[i]-values[i-1];
+  if(d>0)gain+=d;
+  else loss-=d;
+ }
+ let ag=gain/period,al=loss/period;
+ for(let i=period+1;i<values.length;i++){
+  const d=values[i]-values[i-1];
+  ag=(ag*(period-1)+Math.max(d,0))/period;
+  al=(al*(period-1)+Math.max(-d,0))/period;
+ }
+ if(al===0)return 100;
+ return 100-100/(1+ag/al);
+}
+
+function macd(values){
+ const line=[];
+ for(let i=0;i<values.length;i++){
+  const part=values.slice(0,i+1);
+  line.push(ema(part,12)-ema(part,26));
+ }
+ const valid=line.slice(25);
+ const signal=ema(valid,9);
+ return {line:line[line.length-1],signal};
+}
+
+function drawChart(candles){
+ const canvas=$('chart');
+ const rect=canvas.getBoundingClientRect();
+ const ratio=window.devicePixelRatio||1;
+ canvas.width=rect.width*ratio;
+ canvas.height=rect.height*ratio;
+ const ctx=canvas.getContext('2d');
+ ctx.scale(ratio,ratio);
+ const w=rect.width,h=rect.height;
+ ctx.clearRect(0,0,w,h);
+
+ const data=candles.slice(-60);
+ const highs=data.map(c=>Number(c[2]));
+ const lows=data.map(c=>Number(c[3]));
+ const max=Math.max(...highs);
+ const min=Math.min(...lows);
+ const range=max-min||1;
+ const top=12,bottom=22;
+ const usable=h-top-bottom;
+ const xGap=w/data.length;
+ const bodyWidth=Math.max(2,xGap*.55);
+
+ ctx.strokeStyle='#263247';
+ ctx.lineWidth=1;
+ for(let i=0;i<4;i++){
+  const y=top+i*usable/3;
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
+ }
+
+ data.forEach((c,i)=>{
+  const open=Number(c[1]);
+  const close=Number(c[4]);
+  const high=Number(c[2]);
+  const low=Number(c[3]);
+  const x=i*xGap+xGap/2;
+  const y=v=>top+(max-v)/range*usable;
+  const rising=close>=open;
+  ctx.strokeStyle=rising?'#42d6a4':'#ff657b';
+  ctx.fillStyle=ctx.strokeStyle;
+  ctx.beginPath();
+  ctx.moveTo(x,y(high));
+  ctx.lineTo(x,y(low));
+  ctx.stroke();
+  const bodyTop=Math.min(y(open),y(close));
+  const bodyHeight=Math.max(1,Math.abs(y(open)-y(close)));
+  ctx.fillRect(x-bodyWidth/2,bodyTop,bodyWidth,bodyHeight);
+ });
+ ctx.fillStyle='#91a1b9';
+ ctx.font='10px Arial';
+ ctx.fillText(max.toFixed(2),4,10);
+ ctx.fillText(min.toFixed(2),4,h-4);
+}
+
+function getHistory(){
+ try{return JSON.parse(localStorage.getItem(historyKey)||'[]')}
+ catch(e){return []}
+}
+
+function saveHistory(item){
+ let list=getHistory();
+ if(list.some(x=>x.key===item.key))return;
+ list.unshift(item);
+ list=list.slice(0,50);
+ localStorage.setItem(historyKey,JSON.stringify(list));
+ renderHistory();
+}
+
+function renderHistory(){
+ const list=getHistory();
+ if(!list.length){
+  $('history').innerHTML='<div class="note">История пока пуста.</div>';
+  return;
+ }
+ $('history').innerHTML=list.map(item=>{
+  const color=item.signal==='CALL'?'green':item.signal==='PUT'?'red':'yellow';
+  return '<div class="history-item"><div class="history-top"><b class="'+color+'">'+item.signal+'</b><b>'+item.asset+'</b></div><div>'+item.price+' USDT · '+item.tf+'</div><div class="small">'+item.time+' · Совпадение '+item.score+'%</div></div>';
+ }).join('');
+}
+
+function escapeText(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
 async function analyze(){
  if(busy)return;
  busy=true;
- $('status').textContent='Получаем котировки...';
  $('refresh').disabled=true;
+ $('status').textContent='Получаем рыночные данные...';
+
  try{
   const symbol=$('asset').value;
-  const url='https://api.binance.com/api/v3/klines?symbol='+symbol+'&interval=1m&limit=100';
+  const url='https://api.binance.com/api/v3/klines?symbol='+symbol+'&interval='+timeframe+'&limit=100';
   const response=await fetch(url);
-  if(!response.ok) throw new Error('Биржа вернула ошибку '+response.status);
+  if(!response.ok)throw new Error('Ошибка биржи: '+response.status);
   const candles=await response.json();
-  if(!Array.isArray(candles)||candles.length<60) throw new Error('Недостаточно данных');
+  if(!Array.isArray(candles)||candles.length<60)throw new Error('Недостаточно свечей');
+
   const closed=candles.slice(0,-1);
   const closes=closed.map(c=>Number(c[4]));
   const price=Number(candles[candles.length-1][4]);
-  const currentRsi=rsi(closes);
-  const currentEma20=ema(closes,20);
-  const currentEma50=ema(closes,50);
-  const currentMacd=macd(closes);
-  const diff=currentMacd.line-currentMacd.signal;
+  const rv=rsi(closes);
+  const e20=ema(closes,20);
+  const e50=ema(closes,50);
+  const m=macd(closes);
+  const diff=m.line-m.signal;
 
-  $('price').textContent=money(price);
-  $('rsi').textContent=currentRsi.toFixed(2);
-  $('ema20').textContent=money(currentEma20);
-  $('ema50').textContent=money(currentEma50);
-  $('macd').textContent=currentMacd.line.toFixed(4);
-  $('rsiText').textContent=currentRsi>70?'Перекупленность':currentRsi<30?'Перепроданность':'Нейтральная зона';
-  $('macdText').textContent=diff>0?'MACD выше сигнальной линии':'MACD ниже сигнальной линии';
+  const trend=e20>e50?1:e20<e50?-1:0;
+  const momentum=diff>0?1:diff<0?-1:0;
+  const rsiDirection=rv>=50&&rv<70?1:rv<=50&&rv>30?-1:0;
 
-  const bullish=currentEma20>currentEma50 && diff>0 && currentRsi>=50 && currentRsi<70;
-  const bearish=currentEma20<currentEma50 && diff<0 && currentRsi<=50 && currentRsi>30;
+  let score=0;
+  if(trend!==0)score++;
+  if(momentum!==0)score++;
+  if(rsiDirection!==0)score++;
+  const sameDirection=trend!==0&&trend===momentum&&trend===rsiDirection;
+
   let signal='WAIT';
-  let explanation='Условия не совпадают. Ожидаем подтверждения направления.';
+  let explanation='Индикаторы не дают согласованного направления. Ожидаем подтверждения.';
   let color='yellow';
 
-  if(bullish){
+  if(sameDirection&&score===3&&trend===1){
    signal='CALL';
-   explanation='EMA 20 выше EMA 50, MACD выше сигнальной линии, RSI подтверждает умеренный восходящий импульс.';
+   explanation='EMA 20 выше EMA 50, MACD выше сигнальной линии, RSI подтверждает умеренный импульс вверх.';
    color='green';
-  } else if(bearish){
+  }else if(sameDirection&&score===3&&trend===-1){
    signal='PUT';
-   explanation='EMA 20 ниже EMA 50, MACD ниже сигнальной линии, RSI подтверждает умеренный нисходящий импульс.';
+   explanation='EMA 20 ниже EMA 50, MACD ниже сигнальной линии, RSI подтверждает умеренный импульс вниз.';
    color='red';
   }
 
+  $('price').textContent=money(price);
+  $('rsi').textContent=rv.toFixed(2);
+  $('ema20').textContent=money(e20);
+  $('ema50').textContent=money(e50);
+  $('macd').textContent=m.line.toFixed(4);
+  $('rsiText').textContent=rv>70?'Перекупленность':rv<30?'Перепроданность':'Нейтральная зона';
+  $('macdText').textContent=diff>0?'Выше сигнальной линии':'Ниже сигнальной линии';
   $('signal').textContent=signal;
   $('signal').className=color;
+  $('strength').textContent='Совпадение: '+score+'/3';
   $('explanation').textContent=explanation;
   $('updated').textContent='Обновлено: '+new Date().toLocaleTimeString();
   $('status').textContent='Подключено • данные получены';
+  
+  drawChart(candles);
+  lastData=candles;
+
+  const last=closed[closed.length-1];
+  const item={
+   key:symbol+'_'+timeframe+'_'+last[6],
+   asset:symbol,
+   tf:timeframe,
+   signal:signal,
+   score:score,
+   price:price.toFixed(2),
+   time:new Date(Number(last[6])).toLocaleString()
+  };
+  saveHistory(item);
+
  }catch(error){
   $('status').textContent='Ошибка подключения';
   $('signal').textContent='WAIT';
   $('signal').className='yellow';
-  $('explanation').textContent='Не удалось получить данные: '+error.message+'. Проверь соединение и попробуй снова.';
-  $('updated').textContent='Последнее обновление не удалось';
+  $('explanation').textContent='Не удалось получить данные: '+error.message;
+ }finally{
+  busy=false;
+  $('refresh').disabled=false;
  }
- busy=false;
- $('refresh').disabled=false;
 }
 
-$('refresh').addEventListener('click',analyze);
+document.querySelectorAll('[data-tf]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  timeframe=button.dataset.tf;
+  document.querySelectorAll('[data-tf]').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');
+  analyze();
+ });
+});
+
 $('asset').addEventListener('change',analyze);
+$('refresh').addEventListener('click',analyze);
+$('clearHistory').addEventListener('click',()=>{
+ if(confirm('Удалить всю локальную историю сигналов?')){
+  localStorage.removeItem(historyKey);
+  renderHistory();
+ }
+});
+
+window.addEventListener('resize',()=>{
+ if(lastData)drawChart(lastData);
+});
+
+renderHistory();
 analyze();
 setInterval(analyze,30000);
 </script>
 </body>
 </html>
+
