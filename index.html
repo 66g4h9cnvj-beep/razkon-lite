@@ -1,384 +1,320 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080d18">
-<title>RAZKON 3.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAZKON 4.0</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:17px;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif}
-header{padding:15px 0 20px;border-bottom:1px solid #263247}
-.logo{font-size:32px;font-weight:900;letter-spacing:3px;color:#42e8bd}
-.sub{font-size:11px;color:#8190a8;letter-spacing:2px;margin-top:5px}
-.demo{display:inline-block;margin-top:13px;padding:8px 12px;border-radius:20px;background:#163b35;color:#54f0c4;font-size:11px}
-h2{font-size:17px;margin:24px 0 12px}
-.card{background:#111c2d;border:1px solid #24334b;border-radius:15px;padding:15px;margin-bottom:12px}
-.label{font-size:12px;color:#91a1b9}
-.value{font-size:24px;font-weight:bold;margin-top:8px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-select,button{padding:13px;border-radius:10px;background:#17243a;border:1px solid #34445e;color:white;font-size:14px}
-select{width:100%;margin-top:8px}
-button{cursor:pointer}
-.primary{width:100%;background:#35d6ad;color:#061711;font-weight:bold;border:0;margin-top:12px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
-.tabs button{padding:10px 4px;font-size:12px}
-.tabs button.active{background:#35d6ad;color:#061711;border-color:#35d6ad;font-weight:bold}
-.chart-wrap{width:100%;height:280px;position:relative}
-canvas{width:100%;height:100%;display:block}
-.signal{text-align:center;padding:22px}
-.signal strong{display:block;font-size:32px;margin:12px}
-.green{color:#46e7b5}
-.red{color:#ff687d}
-.yellow{color:#ffd36b}
-.note{font-size:12px;color:#91a1b9;line-height:1.6}
-.history-item{padding:12px 0;border-bottom:1px solid #263247;font-size:13px}
-.history-item:last-child{border:0}
-.history-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px}
-.small{font-size:11px;color:#8190a8}
-.status{font-size:13px;color:#46e7b5;margin-top:8px}
-footer{text-align:center;color:#61718a;font-size:11px;padding:25px 0}
+body{margin:0;background:#080b12;color:#edf2ff;font-family:Arial,sans-serif;padding:16px}
+.app{max-width:760px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 20px}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px}
+.version{color:#8b9bb8;font-size:11px}
+.card{background:#111827;border:1px solid #263247;border-radius:15px;padding:16px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 14px;color:#b9c8e4}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select,button{width:100%;padding:12px;background:#202c40;color:white;border:1px solid #3b4c68;border-radius:9px;font-size:14px}
+button{background:#2468e8;border:0;font-weight:bold;margin-top:10px}
+.price{font-size:27px;font-weight:bold;margin:8px 0}
+.muted{color:#8998b3;font-size:12px}
+.signal{font-size:25px;font-weight:900;margin:8px 0}
+.green{color:#32dc91}.red{color:#ff6478}.yellow{color:#ffc65c}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:#0c1422;padding:13px;border-radius:10px}
+.stat strong{display:block;font-size:23px;margin-top:6px}
+canvas{width:100%;height:190px;display:block}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{text-align:left;padding:10px 5px;border-bottom:1px solid #293449}
+th{color:#8fa2c2}
+.pill{padding:4px 7px;border-radius:6px;background:#202c40}
+.footer{font-size:11px;color:#75839b;line-height:1.5;margin:15px 3px}
+.status{font-size:12px;color:#91a4c4}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
-
+<div class="app">
 <header>
- <div class="logo">RAZKON</div>
- <div class="sub">AI TRADING ANALYTICS</div>
- <div class="demo">● VERSION 3.0 — LIVE DATA</div>
+ <div>
+  <div class="logo">RAZKON</div>
+  <div class="version">MARKET INTELLIGENCE</div>
+ </div>
+ <div class="version">VERSION 4.0</div>
 </header>
 
-<h2>Рыночный инструмент</h2>
 <div class="card">
- <div class="label">Выбери актив</div>
- <select id="asset">
-  <option value="BTCUSDT">BTC / USDT</option>
-  <option value="ETHUSDT">ETH / USDT</option>
-  <option value="SOLUSDT">SOL / USDT</option>
- </select>
- <div class="label" style="margin-top:15px">Текущая цена</div>
- <div class="value" id="price">Загрузка...</div>
- <div class="note" id="updated">Ожидание данных</div>
-</div>
-
-<h2>График рынка</h2>
-<div class="card">
- <div class="label">Таймфрейм свечей</div>
- <div class="tabs">
-  <button class="active" data-tf="1m">1 мин</button>
-  <button data-tf="5m">5 мин</button>
-  <button data-tf="15m">15 мин</button>
+ <h2>РЫНОК</h2>
+ <div class="controls">
+  <select id="symbol">
+   <option value="BTCUSDT">BTC / USDT</option>
+   <option value="ETHUSDT">ETH / USDT</option>
+   <option value="SOLUSDT">SOL / USDT</option>
+  </select>
+  <select id="interval">
+   <option value="1m">1 минута</option>
+   <option value="5m" selected>5 минут</option>
+   <option value="15m">15 минут</option>
+  </select>
  </div>
- <div class="chart-wrap">
-  <canvas id="chart"></canvas>
- </div>
- <div class="note">Свечи: зелёные — рост, красные — снижение. Последняя незакрытая свеча не используется в расчёте индикаторов.</div>
-</div>
-
-<h2>Технические индикаторы</h2>
-<div class="grid">
- <div class="card">
-  <div class="label">RSI (14)</div>
-  <div class="value" id="rsi">—</div>
-  <div class="note" id="rsiText">Ожидание</div>
- </div>
- <div class="card">
-  <div class="label">MACD</div>
-  <div class="value" id="macd">—</div>
-  <div class="note" id="macdText">Ожидание</div>
- </div>
- <div class="card">
-  <div class="label">EMA 20</div>
-  <div class="value" id="ema20">—</div>
-  <div class="note">Экспоненциальная средняя</div>
- </div>
- <div class="card">
-  <div class="label">EMA 50</div>
-  <div class="value" id="ema50">—</div>
-  <div class="note">Экспоненциальная средняя</div>
- </div>
-</div>
-
-<h2>Аналитический центр</h2>
-<div class="card signal">
- <div class="label">Технический сигнал</div>
- <strong class="yellow" id="signal">WAIT</strong>
- <div class="value" style="font-size:19px" id="strength">Совпадение: —</div>
- <div class="note" id="explanation">Ожидание анализа</div>
-</div>
-
-<button class="primary" id="refresh">ОБНОВИТЬ АНАЛИЗ</button>
-
-<h2>История сигналов</h2>
-<div class="card">
- <div class="label">Последние результаты анализа</div>
- <div id="history" style="margin-top:12px">
-  <div class="note">История пока пуста.</div>
- </div>
- <button id="clearHistory" style="width:100%;margin-top:12px">Очистить историю</button>
- <div class="note" style="margin-top:10px">История хранится локально в браузере этого устройства.</div>
+ <div class="price" id="price">Загрузка...</div>
+ <div class="muted" id="marketStatus">Подключение к Binance...</div>
 </div>
 
 <div class="card">
- <div class="label">Статус системы</div>
- <div class="status" id="status">Подключение...</div>
- <div class="note">Источник: Binance Public Market Data. Это аналитический прототип, не торговый совет.</div>
+ <h2>ГРАФИК ЦЕНЫ</h2>
+ <canvas id="chart" width="700" height="190"></canvas>
 </div>
 
-<footer>RAZKON 3.0 © 2026<br>BUILT FOR ANALYSIS</footer>
+<div class="card">
+ <h2>АНАЛИЗ RAZKON</h2>
+ <div class="signal yellow" id="signal">ОЖИДАНИЕ</div>
+ <div class="muted" id="signalInfo">Анализируем рынок...</div>
+ <div class="stats" style="margin-top:14px">
+  <div class="stat"><span class="muted">RSI (14)</span><strong id="rsi">—</strong></div>
+  <div class="stat"><span class="muted">EMA 20</span><strong id="ema20">—</strong></div>
+  <div class="stat"><span class="muted">EMA 50</span><strong id="ema50">—</strong></div>
+  <div class="stat"><span class="muted">MACD</span><strong id="macd">—</strong></div>
+ </div>
+ <p class="muted" id="explanation">Ожидаем данные.</p>
+</div>
+
+<div class="card">
+ <h2>ПРОВЕРКА СИГНАЛОВ</h2>
+ <div class="muted" style="margin-bottom:12px">Результаты после 5 следующих закрытых свечей</div>
+ <div class="controls" style="margin-bottom:12px">
+  <select id="period">
+   <option value="24">Последние 24 часа</option>
+   <option value="168">Последние 7 дней</option>
+   <option value="all">Всё время</option>
+  </select>
+  <button id="refreshStats" style="margin:0">Обновить статистику</button>
+ </div>
+ <div class="stats">
+  <div class="stat"><span class="muted">Завершено</span><strong id="total">0</strong></div>
+  <div class="stat"><span class="muted">Успешно</span><strong class="green" id="wins">0</strong></div>
+  <div class="stat"><span class="muted">Неуспешно</span><strong class="red" id="losses">0</strong></div>
+  <div class="stat"><span class="muted">Нейтрально</span><strong class="yellow" id="neutral">0</strong></div>
+ </div>
+ <div style="margin-top:15px">
+  <div class="muted">Доля успешных среди ненейтральных</div>
+  <div class="price" style="font-size:23px" id="accuracy">—</div>
+ </div>
+ <p class="muted">Это историческая оценка направления цены, а не доходность и не гарантия будущего результата.</p>
+</div>
+
+<div class="card">
+ <h2>ЖУРНАЛ СИГНАЛОВ</h2>
+ <div style="overflow-x:auto">
+ <table>
+  <thead><tr><th>Актив</th><th>Сигнал</th><th>Цена</th><th>Результат</th></tr></thead>
+  <tbody id="history"><tr><td colspan="4">Пока нет записей</td></tr></tbody>
+ </table>
+ </div>
+ <button id="clearHistory" style="background:#3a2430">Очистить историю</button>
+</div>
+
+<div class="footer">
+Источник данных: Binance Public Market Data. Индикаторы и правила сигналов являются экспериментальной аналитической моделью. Результаты тестирования не учитывают комиссии, спред и проскальзывание. Данные и история хранятся локально в браузере этого устройства. RAZKON не совершает сделки.
+</div>
+</div>
 
 <script>
 const $=id=>document.getElementById(id);
-let timeframe='1m';
+const KEY="razkon_v4_history";
+let candles=[];
+let currentSymbol="BTCUSDT";
+let currentInterval="5m";
 let busy=false;
-let lastData=null;
-const historyKey='razkon_v3_history';
 
-function money(n){
- return n.toLocaleString('en-US',{
-  minimumFractionDigits:2,
-  maximumFractionDigits:2
- })+' USDT';
+function loadHistory(){
+ try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}
 }
-
+function saveHistory(data){
+ localStorage.setItem(KEY,JSON.stringify(data.slice(-500)));
+}
 function ema(values,period){
+ if(values.length<period)return [];
  const k=2/(period+1);
- let result=values[0];
- for(let i=1;i<values.length;i++){
-  result=values[i]*k+result*(1-k);
+ let result=[];
+ let prev=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ result[period-1]=prev;
+ for(let i=period;i<values.length;i++){
+  prev=values[i]*k+prev*(1-k);
+  result[i]=prev;
  }
  return result;
 }
-
 function rsi(values,period=14){
- let gain=0,loss=0;
+ if(values.length<=period)return null;
+ let gains=0,losses=0;
  for(let i=1;i<=period;i++){
-  const d=values[i]-values[i-1];
-  if(d>0)gain+=d;
-  else loss-=d;
+  let d=values[i]-values[i-1];
+  if(d>0)gains+=d;else losses-=d;
  }
- let ag=gain/period,al=loss/period;
+ let avgG=gains/period,avgL=losses/period;
  for(let i=period+1;i<values.length;i++){
-  const d=values[i]-values[i-1];
-  ag=(ag*(period-1)+Math.max(d,0))/period;
-  al=(al*(period-1)+Math.max(-d,0))/period;
+  let d=values[i]-values[i-1];
+  avgG=(avgG*(period-1)+Math.max(d,0))/period;
+  avgL=(avgL*(period-1)+Math.max(-d,0))/period;
  }
- if(al===0)return 100;
- return 100-100/(1+ag/al);
+ if(avgL===0)return 100;
+ return 100-100/(1+avgG/avgL);
 }
-
-function macd(values){
- const line=[];
+function calculateMACD(values){
+ const fast=ema(values,12),slow=ema(values,26);
+ let line=[];
  for(let i=0;i<values.length;i++){
-  const part=values.slice(0,i+1);
-  line.push(ema(part,12)-ema(part,26));
+  if(fast[i]!==undefined&&slow[i]!==undefined)line[i]=fast[i]-slow[i];
  }
- const valid=line.slice(25);
- const signal=ema(valid,9);
- return {line:line[line.length-1],signal};
+ const compact=line.filter(v=>v!==undefined);
+ const sig=ema(compact,9);
+ return {line:compact.at(-1),signal:sig.at(-1)};
 }
-
-function drawChart(candles){
- const canvas=$('chart');
- const rect=canvas.getBoundingClientRect();
- const ratio=window.devicePixelRatio||1;
- canvas.width=rect.width*ratio;
- canvas.height=rect.height*ratio;
- const ctx=canvas.getContext('2d');
- ctx.scale(ratio,ratio);
- const w=rect.width,h=rect.height;
+function formatPrice(n){
+ return Number(n).toLocaleString("en-US",{maximumFractionDigits:4});
+}
+function drawChart(data){
+ const canvas=$("chart"),ctx=canvas.getContext("2d");
+ const w=canvas.width,h=canvas.height;
  ctx.clearRect(0,0,w,h);
-
- const data=candles.slice(-60);
- const highs=data.map(c=>Number(c[2]));
- const lows=data.map(c=>Number(c[3]));
- const max=Math.max(...highs);
- const min=Math.min(...lows);
+ if(!data.length)return;
+ const min=Math.min(...data.map(x=>x.low));
+ const max=Math.max(...data.map(x=>x.high));
  const range=max-min||1;
- const top=12,bottom=22;
- const usable=h-top-bottom;
- const xGap=w/data.length;
- const bodyWidth=Math.max(2,xGap*.55);
-
- ctx.strokeStyle='#263247';
- ctx.lineWidth=1;
+ ctx.strokeStyle="#263449";ctx.lineWidth=1;
  for(let i=0;i<4;i++){
-  const y=top+i*usable/3;
-  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
+  let y=i*h/3;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
  }
-
+ const step=w/data.length;
  data.forEach((c,i)=>{
-  const open=Number(c[1]);
-  const close=Number(c[4]);
-  const high=Number(c[2]);
-  const low=Number(c[3]);
-  const x=i*xGap+xGap/2;
-  const y=v=>top+(max-v)/range*usable;
-  const rising=close>=open;
-  ctx.strokeStyle=rising?'#42d6a4':'#ff657b';
+  const x=i*step+step/2;
+  const y=v=>h-(v-min)/range*h;
+  const up=c.close>=c.open;
+  ctx.strokeStyle=up?"#31d99a":"#ff6478";
   ctx.fillStyle=ctx.strokeStyle;
-  ctx.beginPath();
-  ctx.moveTo(x,y(high));
-  ctx.lineTo(x,y(low));
-  ctx.stroke();
-  const bodyTop=Math.min(y(open),y(close));
-  const bodyHeight=Math.max(1,Math.abs(y(open)-y(close)));
-  ctx.fillRect(x-bodyWidth/2,bodyTop,bodyWidth,bodyHeight);
+  ctx.beginPath();ctx.moveTo(x,y(c.high));ctx.lineTo(x,y(c.low));ctx.stroke();
+  const top=y(Math.max(c.open,c.close));
+  const bottom=y(Math.min(c.open,c.close));
+  ctx.fillRect(x-step*.28,top,Math.max(2,step*.56),Math.max(1,bottom-top));
  });
- ctx.fillStyle='#91a1b9';
- ctx.font='10px Arial';
- ctx.fillText(max.toFixed(2),4,10);
- ctx.fillText(min.toFixed(2),4,h-4);
 }
-
-function getHistory(){
- try{return JSON.parse(localStorage.getItem(historyKey)||'[]')}
- catch(e){return []}
-}
-
-function saveHistory(item){
- let list=getHistory();
- if(list.some(x=>x.key===item.key))return;
- list.unshift(item);
- list=list.slice(0,50);
- localStorage.setItem(historyKey,JSON.stringify(list));
- renderHistory();
-}
-
-function renderHistory(){
- const list=getHistory();
- if(!list.length){
-  $('history').innerHTML='<div class="note">История пока пуста.</div>';
-  return;
+function updateOutcomes(data){
+ const history=loadHistory();
+ const map=new Map(data.map((c,i)=>[c.time,i]));
+ let changed=false;
+ for(const item of history){
+  if(item.outcome||item.signal==="WAIT")continue;
+  if(item.symbol!==currentSymbol||item.interval!==currentInterval)continue;
+  const index=map.get(item.time);
+  if(index===undefined||index+5>=data.length)continue;
+  const exit=data[index+5].close;
+  const diff=exit-item.entry;
+  item.exit=exit;
+  item.outcome=Math.abs(diff)<item.entry*0.00001?"NEUTRAL":
+   ((item.signal==="CALL"&&diff>0)||(item.signal==="PUT"&&diff<0)?"WIN":"LOSS");
+  item.completedAt=Date.now();
+  changed=true;
  }
- $('history').innerHTML=list.map(item=>{
-  const color=item.signal==='CALL'?'green':item.signal==='PUT'?'red':'yellow';
-  return '<div class="history-item"><div class="history-top"><b class="'+color+'">'+item.signal+'</b><b>'+item.asset+'</b></div><div>'+item.price+' USDT · '+item.tf+'</div><div class="small">'+item.time+' · Совпадение '+item.score+'%</div></div>';
- }).join('');
+ if(changed)saveHistory(history);
 }
-
-function escapeText(value){
- return String(value).replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
- }[c]));
+function recordSignal(signal,price,time){
+ const history=loadHistory();
+ if(history.some(x=>x.symbol===currentSymbol&&x.interval===currentInterval&&x.time===time))return;
+ history.push({
+  symbol:currentSymbol,interval:currentInterval,time,
+  signal,entry:price,outcome:signal==="WAIT"?"WAITING":null
+ });
+ saveHistory(history);
 }
-
-async function analyze(){
+function showStats(){
+ const period=$("period").value;
+ const since=period==="all"?0:Date.now()-Number(period)*3600000;
+ const list=loadHistory().filter(x=>
+  x.symbol===currentSymbol&&x.interval===currentInterval&&
+  x.time>=since&&x.signal!=="WAIT"&&x.outcome
+ );
+ const wins=list.filter(x=>x.outcome==="WIN").length;
+ const losses=list.filter(x=>x.outcome==="LOSS").length;
+ const neutral=list.filter(x=>x.outcome==="NEUTRAL").length;
+ const decided=wins+losses;
+ $("total").textContent=list.length;
+ $("wins").textContent=wins;
+ $("losses").textContent=losses;
+ $("neutral").textContent=neutral;
+ $("accuracy").textContent=decided?(wins/decided*100).toFixed(1)+"%":"—";
+ const rows=loadHistory().filter(x=>x.symbol===currentSymbol&&x.interval===currentInterval).slice(-15).reverse();
+ $("history").innerHTML=rows.length?rows.map(x=>{
+  const result=x.outcome==="WIN"?"Успех":x.outcome==="LOSS"?"Неуспех":x.outcome==="NEUTRAL"?"Нейтрально":x.signal==="WAIT"?"Ожидание":"Проверяется";
+  const cls=x.signal==="CALL"?"green":x.signal==="PUT"?"red":"yellow";
+  return `<tr><td>${x.symbol.replace("USDT","")}</td><td class="${cls}">${x.signal}</td><td>${formatPrice(x.entry)}</td><td>${result}</td></tr>`;
+ }).join(""):'<tr><td colspan="4">Пока нет записей</td></tr>';
+}
+function analyze(data){
+ const closed=data.slice(0,-1);
+ const closes=closed.map(x=>x.close);
+ const e20=ema(closes,20),e50=ema(closes,50);
+ const rv=rsi(closes),mc=calculateMACD(closes);
+ const a=e20.at(-1),b=e50.at(-1);
+ const trend=a>b?1:a<b?-1:0;
+ const momentum=mc.line>mc.signal?1:mc.line<mc.signal?-1:0;
+ const direction=rv>=50&&rv<70?1:rv<=50&&rv>30?-1:0;
+ let signal="WAIT";
+ if(trend===1&&momentum===1&&direction===1)signal="CALL";
+ if(trend===-1&&momentum===-1&&direction===-1)signal="PUT";
+ $("signal").textContent=signal;
+ $("signal").className="signal "+(signal==="CALL"?"green":signal==="PUT"?"red":"yellow");
+ $("signalInfo").textContent="Совпадение условий: "+[trend,momentum,direction].filter((v,i)=>v===(i===2?direction:trend)).length+"/3";
+ $("rsi").textContent=rv===null?"—":rv.toFixed(1);
+ $("ema20").textContent=a?formatPrice(a):"—";
+ $("ema50").textContent=b?formatPrice(b):"—";
+ $("macd").textContent=mc.line===undefined?"—":mc.line.toFixed(4);
+ $("explanation").textContent=signal==="CALL"?"Тренд, MACD и RSI согласуются в сторону роста.":
+ signal==="PUT"?"Тренд, MACD и RSI согласуются в сторону снижения.":
+ "Индикаторы не дают полного согласованного сигнала.";
+ const last=closed.at(-1);
+ recordSignal(signal,last.close,last.time);
+}
+async function refresh(){
  if(busy)return;
  busy=true;
- $('refresh').disabled=true;
- $('status').textContent='Получаем рыночные данные...';
-
  try{
-  const symbol=$('asset').value;
-  const url='https://api.binance.com/api/v3/klines?symbol='+symbol+'&interval='+timeframe+'&limit=100';
+  currentSymbol=$("symbol").value;
+  currentInterval=$("interval").value;
+  $("marketStatus").textContent="Обновляем рыночные данные...";
+  const url=`https://api.binance.com/api/v3/klines?symbol=${currentSymbol}&interval=${currentInterval}&limit=200`;
   const response=await fetch(url);
-  if(!response.ok)throw new Error('Ошибка биржи: '+response.status);
-  const candles=await response.json();
-  if(!Array.isArray(candles)||candles.length<60)throw new Error('Недостаточно свечей');
-
-  const closed=candles.slice(0,-1);
-  const closes=closed.map(c=>Number(c[4]));
-  const price=Number(candles[candles.length-1][4]);
-  const rv=rsi(closes);
-  const e20=ema(closes,20);
-  const e50=ema(closes,50);
-  const m=macd(closes);
-  const diff=m.line-m.signal;
-
-  const trend=e20>e50?1:e20<e50?-1:0;
-  const momentum=diff>0?1:diff<0?-1:0;
-  const rsiDirection=rv>=50&&rv<70?1:rv<=50&&rv>30?-1:0;
-
-  let score=0;
-  if(trend!==0)score++;
-  if(momentum!==0)score++;
-  if(rsiDirection!==0)score++;
-  const sameDirection=trend!==0&&trend===momentum&&trend===rsiDirection;
-
-  let signal='WAIT';
-  let explanation='Индикаторы не дают согласованного направления. Ожидаем подтверждения.';
-  let color='yellow';
-
-  if(sameDirection&&score===3&&trend===1){
-   signal='CALL';
-   explanation='EMA 20 выше EMA 50, MACD выше сигнальной линии, RSI подтверждает умеренный импульс вверх.';
-   color='green';
-  }else if(sameDirection&&score===3&&trend===-1){
-   signal='PUT';
-   explanation='EMA 20 ниже EMA 50, MACD ниже сигнальной линии, RSI подтверждает умеренный импульс вниз.';
-   color='red';
-  }
-
-  $('price').textContent=money(price);
-  $('rsi').textContent=rv.toFixed(2);
-  $('ema20').textContent=money(e20);
-  $('ema50').textContent=money(e50);
-  $('macd').textContent=m.line.toFixed(4);
-  $('rsiText').textContent=rv>70?'Перекупленность':rv<30?'Перепроданность':'Нейтральная зона';
-  $('macdText').textContent=diff>0?'Выше сигнальной линии':'Ниже сигнальной линии';
-  $('signal').textContent=signal;
-  $('signal').className=color;
-  $('strength').textContent='Совпадение: '+score+'/3';
-  $('explanation').textContent=explanation;
-  $('updated').textContent='Обновлено: '+new Date().toLocaleTimeString();
-  $('status').textContent='Подключено • данные получены';
-  
-  drawChart(candles);
-  lastData=candles;
-
-  const last=closed[closed.length-1];
-  const item={
-   key:symbol+'_'+timeframe+'_'+last[6],
-   asset:symbol,
-   tf:timeframe,
-   signal:signal,
-   score:score,
-   price:price.toFixed(2),
-   time:new Date(Number(last[6])).toLocaleString()
-  };
-  saveHistory(item);
-
+  if(!response.ok)throw new Error("Ошибка ответа Binance: "+response.status);
+  const raw=await response.json();
+  candles=raw.map(k=>({
+   time:k[0],open:+k[1],high:+k[2],low:+k[3],close:+k[4]
+  }));
+  const last=candles.at(-1);
+  $("price").textContent=formatPrice(last.close)+" USDT";
+  $("marketStatus").textContent="Данные Binance • "+new Date().toLocaleTimeString();
+  drawChart(candles.slice(-60));
+  updateOutcomes(candles);
+  analyze(candles);
+  showStats();
  }catch(error){
-  $('status').textContent='Ошибка подключения';
-  $('signal').textContent='WAIT';
-  $('signal').className='yellow';
-  $('explanation').textContent='Не удалось получить данные: '+error.message;
- }finally{
-  busy=false;
-  $('refresh').disabled=false;
- }
+  $("marketStatus").textContent="Ошибка подключения: "+error.message;
+ }finally{busy=false}
 }
-
-document.querySelectorAll('[data-tf]').forEach(button=>{
- button.addEventListener('click',()=>{
-  timeframe=button.dataset.tf;
-  document.querySelectorAll('[data-tf]').forEach(b=>b.classList.remove('active'));
-  button.classList.add('active');
-  analyze();
- });
-});
-
-$('asset').addEventListener('change',analyze);
-$('refresh').addEventListener('click',analyze);
-$('clearHistory').addEventListener('click',()=>{
- if(confirm('Удалить всю локальную историю сигналов?')){
-  localStorage.removeItem(historyKey);
-  renderHistory();
+$("symbol").addEventListener("change",refresh);
+$("interval").addEventListener("change",refresh);
+$("period").addEventListener("change",showStats);
+$("refreshStats").addEventListener("click",showStats);
+$("clearHistory").addEventListener("click",()=>{
+ if(confirm("Удалить всю локальную историю RAZKON?")){
+  localStorage.removeItem(KEY);showStats();
  }
 });
-
-window.addEventListener('resize',()=>{
- if(lastData)drawChart(lastData);
-});
-
-renderHistory();
-analyze();
-setInterval(analyze,30000);
+refresh();
+setInterval(refresh,30000);
 </script>
 </body>
 </html>
-
